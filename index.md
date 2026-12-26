@@ -1,9 +1,9 @@
 ---
 layout: minimal
-title: "3D at Port Tack"
+title: "3D Tools at Port Tack"
 permalink: /
 ---
-# 3D at Port Tack
+# 3D Tools at Port Tack
 
 Tools for designing and printing 3D parts in the browser, and the short
 lessons that teach them. Everything runs on your own computer. The
