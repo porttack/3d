@@ -20,7 +20,7 @@ hosting details and the sections on children and student records are on
 
 ## 3D tools: OpenSCAD, 3D Files, Python in 3D and the Worm Gear Generator
 
-The [OpenSCAD](/openscad/) page, the [3D Files](/stl/) page, the Python in 3D
+The [OpenSCAD](/openscad/) page, the [3D Files](/) page, the Python in 3D
 lessons and the [Worm Gear Generator](/3d/wormgen/) run in your browser. They
 load their code libraries (three.js and similar) from
 [cdn.jsdelivr.net](https://www.jsdelivr.com/), a public code host, so jsDelivr

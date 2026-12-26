@@ -5,7 +5,7 @@ permalink: /stl/about/
 ---
 
 <div class="lesson-crumbs">
-  <a href="{{ '/stl/' | relative_url }}">&larr; Open the tool</a>
+  <a href="{{ '/' | relative_url }}">&larr; Open the tool</a>
 </div>
 
 # 3D Files

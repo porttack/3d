@@ -9,7 +9,8 @@ permalink: /404.html
 // repository's files) and puts the tidy address back in the address bar. /stl/... works the same way.
 (function () {
   var m = location.pathname.match(/^\/(openscad|stl)\/(.+)$/);
-  if (m) location.replace("/" + m[1] + "/" + location.search + "#/" + m[2].replace(/\/+$/, ""));
+  // 3D Files is the home page now, so /stl/... goes to /#/... and /openscad/... to /openscad/#/...
+  if (m) location.replace((m[1] === "stl" ? "/" : "/openscad/") + location.search + "#/" + m[2].replace(/\/+$/, ""));
 })();
 </script>
 

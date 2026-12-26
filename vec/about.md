@@ -22,7 +22,7 @@ holes and points the drawing has, so you can trade detail for a simpler file.
   count drops. Fewer points make a cleaner extrusion and a faster render.
 * Set the **width in millimeters** before you download. The SVG then imports at that size.
 * In OpenSCAD: `linear_extrude(height = 3) import("picture.svg", center = true);`
-  (or drop the file onto the [3D Files](/stl/) page, which can extrude an SVG).
+  (or drop the file onto the [3D Files](/) page, which can extrude an SVG).
 * Gray levels and Color make one shape per color. A 3D program usually flattens these
   into one outline, so for printing you often want separate runs of Black shape instead
   (one with a low cutoff, one with a high cutoff).

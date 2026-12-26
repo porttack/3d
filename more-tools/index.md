@@ -1,14 +1,13 @@
 ---
 layout: minimal
-title: "3D Tools at Port Tack"
-permalink: /
+title: "More Tools"
+permalink: /more-tools/
 ---
-# 3D Tools at Port Tack
+# More Tools
 
-Tools for designing and printing 3D parts in the browser, and the short
-lessons that teach them. Everything runs on your own computer. The
-[teaching pathways](https://learn.porttack.com/) (Python, robotics, circuits)
-are on learn.porttack.com.
+Every tool on this site, in one place. The [3D Files viewer](/) is the home page; the
+rest open from its menu or from here. The [teaching pathways](https://learn.porttack.com/)
+(Python, robotics, circuits) are on learn.porttack.com.
 
 <nav class="banner-grid" aria-label="3D tools">
   <a class="banner-tile" href="{{ '/python3d/studio/' | relative_url }}" title="Python in 3D Studio">
@@ -20,7 +19,7 @@ are on learn.porttack.com.
   <a class="banner-tile" href="{{ '/openscad/' | relative_url }}" title="OpenSCAD">
     <img src="{{ '/assets/img/openscad/banner.png' | relative_url }}" alt="OpenSCAD: a yellow washer with bolt holes next to a few lines of OpenSCAD code" loading="lazy">
   </a>
-  <a class="banner-tile" href="{{ '/stl/' | relative_url }}" title="3D Files">
+  <a class="banner-tile" href="{{ '/' | relative_url }}" title="3D Files">
     <img src="{{ '/assets/img/stl/banner.png' | relative_url }}" alt="3D Files: a yellow L-shaped bracket on a numbered grid next to a list of STL, 3MF and SCAD files" loading="lazy">
   </a>
   <a class="banner-tile" href="{{ '/vec/' | relative_url }}" title="Vectorize">
@@ -46,7 +45,7 @@ are on learn.porttack.com.
     check which parts overhang for printing, and download an STL.</p>
   </li>
   <li>
-    <h2><a href="{{ '/stl/' | relative_url }}">3D Files</a></h2>
+    <h2><a href="{{ '/' | relative_url }}">3D Files</a></h2>
     <p>Keep your files in a GitHub repository and look at them in your browser:
     STL, 3MF and OpenSCAD. Turn a part around, measure it, check overhangs, or
     convert an STL back into OpenSCAD code.</p>

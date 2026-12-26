@@ -11,7 +11,8 @@ for a verification server (`bundle exec jekyll serve --port 4010`), never 4000.
 
     python3d/    Python in 3D: studio.html (Pyodide + three.js), 7 lessons (layout: minimal), cheatsheet.html, about
     openscad/    OpenSCAD WASM engine (GPL-2.0+, see NOTICE.md), editor.js (CodeMirror bundle), scad2py.js, worker.js
-    stl/         3D Files (index.html + about.md)
+    index.html   3D Files, the HOME PAGE (was stl/index.html; `<base href="/">`). stl/ has only about.md and a forwarder
+    more-tools/  the list of every tool (the old landing page). Not `tools/`: that folder is scripts and is excluded from the build
     vec/         Vectorize (imagetracer.js, Unlicense)
     3d/wormgen/  Worm gear generator (assets/js/wormgen.js)
     assets/js/   scad-deps.js (shared by /openscad/ and /stl/), stl-to-scad.js + worker, wormgen.js
@@ -19,7 +20,8 @@ for a verification server (`bundle exec jekyll serve --port 4010`), never 4000.
     tools/       test_stl_to_scad.mjs, test_wormgen.mjs, check_scad2py.mjs, check_stl_to_scad_corner.mjs
     attic/       gitignored; test parts for the corner check (corner, BoxBottom1, BR-102678-004_RevC)
 
-`404.html` turns `/openscad/owner/repo/...` and `/stl/owner/repo/...` into `#/...` (deep links to GitHub files).
+`404.html` turns `/openscad/owner/repo/...` into `/openscad/#/...` and `/stl/owner/repo/...` into `/#/...` (deep links to GitHub files; the viewer then writes `/stl/owner/repo` back into the address bar).
+Layout decided 2026-12-25 (Eric): the viewer is the home page, its empty state has tiles for the other tools, the hamburger lists them all, and Vectorize and the worm gear stay standalone. Not built yet: launching tools from an open file (SCAD to OpenSCAD, PNG to Vectorize) and the file handoff (IndexedDB) that needs; "My parts" tile for `../myparts`.
 **Python in 3D and OpenSCAD must stay on one origin:** the "Open in Python Studio" button hands code over through
 `localStorage` (`python3d:handoff`). localStorage is per origin, so the move to 3d.porttack.com cleared everyone's saved
 GitHub tokens and drawings from learn.porttack.com; they have to be entered again.
