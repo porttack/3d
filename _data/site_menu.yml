@@ -1,0 +1,26 @@
+- title: 3D home (3d.porttack.com)
+  url: /
+  icon: /assets/img/openscad/favicon.svg
+- title: Python in 3D Studio
+  url: /python3d/studio/
+  icon: /assets/img/python3d/studio-favicon.svg
+- title: Python in 3D Lessons
+  url: /python3d/
+  icon: /assets/img/python3d/lessons-favicon.svg
+- title: OpenSCAD
+  url: /openscad/
+  icon: /assets/img/openscad/favicon.svg
+- title: 3D Files
+  url: /stl/
+  icon: /assets/img/stl/favicon.svg
+- title: Vectorize
+  url: /vec/
+  icon: /assets/img/vec/favicon.svg
+- title: Worm Gear Generator
+  url: /3d/wormgen/
+- title: All learning pathways (learn.porttack.com)
+  url: https://learn.porttack.com/
+- title: Privacy
+  url: /privacy/
+- title: Licensing
+  url: /license/

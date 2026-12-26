@@ -1,0 +1,18 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- seo -%}
+  <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  {%- if page.url contains "/python3d/" -%}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/python3d/lessons-favicon.svg' | relative_url }}">
+  {%- elsif page.url contains "/openscad/" -%}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/openscad/favicon.svg' | relative_url }}">
+  {%- elsif page.url contains "/stl/" -%}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/stl/favicon.svg' | relative_url }}">
+  {%- elsif page.url contains "/vec/" -%}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/vec/favicon.svg' | relative_url }}">
+  {%- else -%}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/openscad/favicon.svg' | relative_url }}">
+  {%- endif -%}
+</head>

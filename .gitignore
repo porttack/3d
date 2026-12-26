@@ -1,0 +1,9 @@
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+Gemfile.lock
+vendor/
+.DS_Store
+# Test parts for tools/check_stl_to_scad_corner.mjs; working input, not published
+attic/

@@ -1,0 +1,2407 @@
+---
+---
+// Override minima's default (800px) before importing it -- $content-width
+// is declared with !default there, so setting it first here wins.
+$content-width: 900px;
+
+@import "minima";
+
+.site-menu {
+  // absolute, not fixed: it should scroll away with the page, not hover
+  // over the content the whole time.
+  position: absolute;
+  top: 0.5em;
+  // Track .wrapper's own centered max-width instead of the viewport edge,
+  // so the menu lines up with the content column even on a wide window.
+  // unquote(): this repo's Sass (Ruby Sass, via jekyll-sass-converter 1.x)
+  // tries to evaluate max()/calc() itself instead of passing them through
+  // as plain CSS, and errors on the nested calc() -- unquote a built string
+  // so it emits verbatim.
+  right: 0.7em;
+  right: unquote("max(0.7em, calc((100vw - #{$content-width}) / 2 + 0.7em))");
+  z-index: 10;
+
+  .site-menu-trigger {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-menu-icon {
+    position: relative;
+    z-index: 2;
+    display: block;
+    font-size: 1.3em;
+    line-height: 1;
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: $grey-color-dark;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      background: $grey-color-light;
+    }
+  }
+
+  // Covers the whole viewport while the menu is open, so a click anywhere
+  // outside the panel (it's also a label for the same checkbox) closes it.
+  // Pure CSS, no JS needed for click-outside-to-close.
+  .site-menu-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    cursor: default;
+  }
+
+  .site-menu-trigger:checked ~ .site-menu-backdrop {
+    display: block;
+  }
+
+  .site-menu-panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.3em;
+    min-width: 8em;
+    z-index: 2;
+    background: $background-color;
+    border: 1px solid $grey-color-light;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    // 16 items is taller than a short laptop window: let the panel scroll.
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
+      padding: 0.5em 1em;
+      color: $text-color;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &:hover {
+        background: $grey-color-light;
+      }
+    }
+
+    // Reserved even for items with no icon (an empty same-size <span>, see
+    // _layouts/minimal.html), so every item's title lines up at the same
+    // left edge instead of icon-having items alone being indented.
+    .site-menu-item-icon {
+      width: 1.1em;
+      height: 1.1em;
+      flex: 0 0 auto;
+      display: inline-block;
+      object-fit: contain;
+    }
+  }
+
+  .site-menu-trigger:checked ~ .site-menu-panel {
+    display: block;
+  }
+
+  .site-menu-trigger:focus ~ .site-menu-icon {
+    outline: 2px solid $grey-color-dark;
+  }
+}
+
+// .site-header is minima's own class (layout: default pages only, via our
+// _includes/header.html override). It sets position: relative, which makes
+// it the containing block for our .site-menu above -- so on these pages the
+// hamburger lands in the same top-right corner minima's own nav already
+// occupies. Push that nav left to leave it room, both expanded (page-link
+// text) and collapsed to minima's own mobile menu-icon.
+.site-header .site-nav {
+  margin-right: 3em;
+}
+
+// On a phone, minima collapses this nav into its own hamburger, which sat
+// beside our site menu's hamburger and made two, so hide minima's nav at
+// minima's phone width, except on the home page (which has no site menu). Its
+// links (Home, About, Licensing) are reached from the home page on a phone;
+// the site menu itself lists Home and Licensing, not About.
+@media (max-width: 600px) {
+  .site-header:not(.site-header-home) .site-nav {
+    display: none;
+  }
+}
+
+// The home page has no site menu (its banners are the menu), so minima's nav
+// needs no room kept for it and stays, collapsed to its hamburger on a phone.
+.site-header-home .site-nav {
+  margin-right: 0;
+}
+
+.pathway-back {
+  font-size: 0.9em;
+  margin-bottom: 0.5em;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+// Minima's own default link style has no underline until :hover -- fine for
+// a nav/button-styled link (an arrow, a border, a pill shape already says
+// "click me"), but a plain inline link in running prose then has no way to
+// read as a link at all until a reader happens to hover it. Lesson bodies
+// are full of exactly that (figure captions, glossary entries, standards
+// notes, "see also" references), so restore the underline for links inside
+// lesson content specifically. The handful of nav-styled links already
+// opting out (.pathway-back above, .lesson-prev/.lesson-next below) keep
+// doing so explicitly, same convention either way.
+article.lesson a {
+  text-decoration: underline;
+}
+
+.lesson-label {
+  text-transform: uppercase;
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+  color: $grey-color;
+}
+
+figure {
+  margin: 1.5em 0;
+  text-align: center;
+
+  img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  figcaption {
+    font-size: 0.9em;
+    color: $grey-color-dark;
+    margin-top: 0.4em;
+  }
+}
+
+// A small screenshot (a dialog, a menu) that shouldn't stretch to the full
+// article width the way a photo or diagram does.
+figure.figure-small img {
+  max-width: 420px;
+}
+
+// A wide section banner above the H1, the way /unplugged/ has used its own
+// one-off .unplugged-banner (_sass/unplugged/_generator.scss) -- same spec,
+// generalized so another pathway can reuse it instead of copying the rule.
+.pathway-banner {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0.5em 0 0.2em;
+}
+
+// A small, deliberately modest hero image on a pathway's own landing page --
+// not a full-width banner, just a little visual anchor near the intro text.
+.pathway-hero-image {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 0 0.5em;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid $grey-color-light;
+  }
+}
+
+// Pico only: a "Go to Projects" button next to the banner image, at the
+// top of the page where it can't be missed. (An earlier version put this
+// in a fixed rail down the left margin -- too easy to overlook on a wide
+// window, since nothing else on the page draws the eye there.)
+.pathway-banner-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1em 1.4em;
+  margin: 0.5em 0 0.2em;
+
+  .pathway-banner {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+// Echoes the circuit-trace look of the pathway's own favicon (same gold/
+// dark palette) -- see assets/img/pico/favicon.svg. pico-projects-jump.js
+// smooth-scrolls to #projects and briefly highlights it on arrival.
+.projects-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.6em 1.1em;
+  border-radius: 999px;
+  background: #1b1f23;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+  .projects-cta-icon {
+    width: 18px;
+    height: 18px;
+    color: #f0b429;
+  }
+
+  &:hover,
+  &:focus {
+    background: #f0b429;
+    color: #1b1f23;
+    transform: translateY(-1px);
+
+    .projects-cta-icon {
+      color: #1b1f23;
+    }
+  }
+}
+
+// Brief gold flash behind the Projects heading when pico-projects-jump.js
+// lands there, since the button itself is back up at the top, out of view.
+@keyframes projects-highlight-pulse {
+  0% {
+    background: rgba(240, 180, 41, 0.5);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.projects-highlight {
+  animation: projects-highlight-pulse 1.4s ease;
+  border-radius: 6px;
+}
+
+.video-embed {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 56.25%;
+  margin: 1.5em 0;
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.pset-hero {
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.pset-hero-compact {
+  max-width: 200px;
+  margin: 1em auto 1.5em;
+
+  img,
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  figcaption {
+    font-size: 0.8em;
+  }
+}
+
+#fig-square-spiral {
+  max-width: 240px;
+}
+
+#fig-charlottes-web img {
+  display: block;
+  margin: 0 auto;
+  max-width: 220px;
+}
+
+.pathfinder-hero {
+  max-width: 420px;
+  margin: 1em auto 1.5em;
+
+  figcaption {
+    font-size: 0.8em;
+    margin-top: 0.5em;
+  }
+}
+
+.pathfinder-hero-row {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+
+  img {
+    flex: 0 0 130px;
+    width: 130px;
+    object-fit: cover;
+    border-radius: 6px;
+    filter: sepia(0.7) saturate(2.2) hue-rotate(-28deg) brightness(0.95) contrast(1.1);
+  }
+
+  .pathfinder-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 270px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 430px) {
+    flex-direction: column;
+    align-items: center;
+
+    img {
+      flex: none;
+      width: 100%;
+      height: 160px;
+    }
+
+    .pathfinder-canvas-wrap {
+      margin: 0 auto;
+    }
+  }
+}
+
+.pathfinder-translate-btn {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 600;
+  background: $grey-color-dark;
+  color: $background-color;
+  border: none;
+  border-radius: 5px;
+  padding: 0.35em 0.7em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.pathfinder-canvas-wrap .hex-quickref-toggle {
+  position: absolute;
+  left: 4%;
+  bottom: 6%;
+  font-size: 0.75em;
+  padding: 0.3em 0.55em;
+}
+
+.hex-preview {
+  margin: 1.5em auto;
+  max-width: 280px;
+
+  .hex-preview-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+
+    &:hover table {
+      border-color: $grey-color;
+    }
+
+    &:hover th {
+      background: $grey-color;
+      color: $background-color;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  th, td {
+    border: 1px solid $grey-color-light;
+    padding: 0.3em 0.5em;
+    text-align: center;
+  }
+
+  th {
+    background: $grey-color-light;
+  }
+
+  figcaption {
+    font-size: 0.8em;
+    text-align: center;
+    margin-top: 0.5em;
+    color: $grey-color;
+  }
+}
+
+.pset-demo {
+  margin: 1.5em 0;
+  padding: 1em 1.2em;
+  border: 1px solid $grey-color-light;
+  border-radius: 6px;
+  background: $grey-color-light;
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4em;
+
+    &:not(:first-child) {
+      margin-top: 0.8em;
+    }
+  }
+
+  &-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.75em;
+
+    label {
+      margin-bottom: 0;
+      min-width: 0;
+    }
+  }
+
+  &-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    flex-shrink: 0;
+    font-size: 0.85em;
+    color: $grey-color-dark;
+
+    button {
+      font: inherit;
+      font-size: 1em;
+      line-height: 1;
+      width: 1.8em;
+      height: 1.8em;
+      padding: 0;
+      background: $background-color;
+      border: 1px solid $grey-color;
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        background: $grey-color-light;
+      }
+    }
+  }
+
+  input[type="text"] {
+    font: inherit;
+    width: 100%;
+    max-width: 20em;
+    box-sizing: border-box;
+    padding: 0.4em 0.6em;
+    border: 1px solid $grey-color;
+    border-radius: 4px;
+  }
+
+  input[type="number"] {
+    font: inherit;
+    width: 5em;
+    box-sizing: border-box;
+    padding: 0.4em 0.6em;
+    border: 1px solid $grey-color;
+    border-radius: 4px;
+  }
+
+  textarea {
+    font: inherit;
+    width: 100%;
+    max-width: 100%;
+    min-height: 4.5em;
+    box-sizing: border-box;
+    padding: 0.4em 0.6em;
+    border: 1px solid $grey-color;
+    border-radius: 4px;
+    resize: vertical;
+  }
+
+  p {
+    margin: 0.6em 0 0;
+    min-height: 1.4em;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  pre {
+    margin: 0.6em 0 0;
+    min-height: 1.4em;
+    padding: 0.6em 0.8em;
+    background: $background-color;
+    border: 1px solid $grey-color-light;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+}
+
+.hex-quickref-toggle {
+  font: inherit;
+  font-size: 0.85em;
+  background: $background-color;
+  border: 1px solid $grey-color;
+  border-radius: 4px;
+  padding: 0.35em 0.7em;
+  cursor: pointer;
+}
+
+.hex-quickref-panel {
+  display: none;
+  margin: 0.6em auto 0;
+  max-width: 280px;
+  background: $background-color;
+  border: 1px solid $grey-color;
+  border-radius: 6px;
+  padding: 0.6em;
+
+  &.is-open {
+    display: block;
+  }
+
+  table {
+    border-collapse: collapse;
+    margin: 0 auto;
+  }
+
+  td {
+    border: 1px solid $grey-color-light;
+    padding: 0.15em 0.3em;
+    text-align: center;
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  td[data-ch] {
+    cursor: pointer;
+
+    &:hover {
+      background: $grey-color-light;
+    }
+
+    &.is-wrong {
+      background: #fdecea;
+      border-color: #c0392b;
+    }
+  }
+
+  .qr-ch {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+
+  .qr-hex {
+    display: block;
+    font-size: 0.7em;
+    color: $grey-color;
+  }
+
+  .hex-quickref-hint {
+    margin: 0 0 0.5em;
+    font-size: 0.8em;
+    color: $grey-color;
+    text-align: center;
+  }
+
+  .hex-quickref-link {
+    display: block;
+    margin-top: 0.5em;
+    font-size: 0.85em;
+    text-align: center;
+  }
+}
+
+.terminal-demo {
+  margin: 1.5em 0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+
+  .terminal-demo-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #3a3a3a;
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+
+      &.red { background: #ff5f56; }
+      &.yellow { background: #ffbd2e; }
+      &.green { background: #27c93f; }
+    }
+  }
+
+  pre {
+    margin: 0;
+    padding: 1em 1.2em;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    height: 370px;
+    overflow: hidden;
+    box-sizing: border-box;
+
+    code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+  }
+
+  .terminal-cursor {
+    display: inline-block;
+    width: 0.5em;
+    background: #d4d4d4;
+    animation: terminal-blink 1s steps(1) infinite;
+  }
+}
+
+.terminal-demo-print {
+  display: none;
+}
+
+// The emojize pset's searchable emoji table (_cs50psets/emojize.md). Local
+// stand-in for the carpedm20.github.io/emoji reference list, which the
+// school firewall blocks.
+.emoji-list-widget {
+  margin: 1.5em 0;
+  padding: 1em 1.2em;
+  border: 1px solid $grey-color-light;
+  border-radius: 6px;
+  background: $grey-color-light;
+
+  input[type="text"] {
+    font: inherit;
+    width: 100%;
+    max-width: 20em;
+    box-sizing: border-box;
+    padding: 0.4em 0.6em;
+    border: 1px solid $grey-color;
+    border-radius: 4px;
+  }
+
+  .emoji-list-status {
+    margin: 0.6em 0;
+    font-size: 0.85em;
+    color: $grey-color-dark;
+  }
+}
+
+.emoji-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  background: $background-color;
+
+  th, td {
+    padding: 0.4em 0.6em;
+    border-bottom: 1px solid $grey-color-light;
+    text-align: left;
+  }
+
+  th {
+    background: $grey-color-light;
+  }
+
+  .emoji-list-glyph {
+    font-size: 1.4em;
+    text-align: center;
+  }
+}
+
+.emoji-list-print {
+  display: none;
+}
+
+@keyframes terminal-blink {
+  50% { opacity: 0; }
+}
+
+// Readability walkthrough: a 7-step interactive demo embedded directly in
+// _cs50psets/readability.md (see its "Walkthrough" section). Its own small
+// color system, scoped under .rw-walk rather than :root, so it reads as a
+// distinct "specimen" look without touching the site's own palette --
+// same idea as .pathfinder-hero's sepia-toned photo treatment above.
+.rw-walk {
+  --rw-paper: #EDEFEA;
+  --rw-paper-2: #F8F9F6;
+  --rw-ink: #14201A;
+  --rw-graphite: #5D6B63;
+  --rw-mark: #C0392B;
+  --rw-amber: #E0A32E;
+  --rw-rule: #2C5C7F;
+  --rw-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --rw-mono: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+
+  margin: 1.6em 0;
+  background: var(--rw-paper);
+  color: var(--rw-ink);
+  border-radius: 8px;
+  padding: 1.5em clamp(16px, 3vw, 36px) 1.2em;
+  line-height: 1.5;
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  &:focus-visible {
+    outline: 2px solid var(--rw-rule);
+    outline-offset: 3px;
+  }
+
+  .rw-stage {
+    display: flex;
+    align-items: center;
+    min-height: 22em;
+  }
+
+  .step { display: none; width: 100%; }
+  .step.wide { max-width: none; }
+  .step.on { display: block; }
+
+  h2 {
+    font-family: var(--rw-serif);
+    font-weight: 400;
+    font-size: clamp(22px, 2.6vw, 34px);
+    line-height: 1.12;
+    margin: 0 0 0.3em;
+    letter-spacing: -0.01em;
+    color: var(--rw-ink);
+  }
+
+  .sub {
+    color: var(--rw-graphite);
+    margin: 0 0 1.3em;
+    max-width: 52ch;
+    font-size: 1em;
+  }
+
+  p { margin: 0 0 1em; max-width: 52ch; }
+  strong { font-weight: 650; }
+  em { font-style: italic; }
+
+  /* ---------- controls ---------- */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+    margin-top: 0.5em;
+    border-top: 1px solid rgba(20, 32, 26, 0.16);
+  }
+
+  .rw-counter {
+    font-family: var(--rw-mono);
+    font-size: 0.85em;
+    color: var(--rw-graphite);
+  }
+
+  .ticks { display: flex; gap: 7px; align-items: center; }
+
+  .tick {
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(20, 32, 26, 0.17);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.18s;
+
+    &:hover { background: rgba(20, 32, 26, 0.36); }
+    &.on { background: var(--rw-mark); }
+  }
+
+  .navbtns { display: flex; gap: 0.5rem; }
+
+  button { font-family: inherit; font-size: 0.88em; }
+
+  .nav {
+    background: transparent;
+    border: 1px solid rgba(20, 32, 26, 0.3);
+    color: var(--rw-ink);
+    padding: 0.5em 1.1em;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover:not(:disabled) { background: rgba(20, 32, 26, 0.07); border-color: var(--rw-ink); }
+    &:disabled { opacity: 0.3; cursor: default; }
+  }
+
+  .hint { font-size: 0.78em; color: var(--rw-graphite); }
+
+  /* ---------- step 1: the specimen ---------- */
+  .specimen {
+    position: relative;
+    background: var(--rw-paper-2);
+    border-left: 3px solid var(--rw-ink);
+    padding: 1.2em 1.6em;
+    margin-bottom: 1.4em;
+  }
+
+  .specimen p {
+    font-family: var(--rw-serif);
+    font-size: clamp(18px, 1.9vw, 27px);
+    line-height: 1.42;
+    margin: 0;
+    max-width: 34ch;
+  }
+
+  .stamp {
+    position: absolute;
+    right: clamp(12px, 2vw, 28px);
+    bottom: clamp(10px, 1.6vw, 20px);
+    font-family: var(--rw-serif);
+    font-style: italic;
+    font-size: clamp(20px, 2.6vw, 34px);
+    color: var(--rw-mark);
+    transform: rotate(-7deg);
+    border: 2px solid var(--rw-mark);
+    border-radius: 4px;
+    padding: 0.05em 0.3em;
+  }
+
+  .attrib { font-size: 0.85em; color: var(--rw-graphite); margin: 0; }
+
+  /* ---------- step 2: pipeline ---------- */
+  .pipe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 0 1.4em;
+    align-items: stretch;
+  }
+
+  .box {
+    flex: 1 1 150px;
+    background: var(--rw-paper-2);
+    border-top: 3px solid var(--rw-rule);
+    padding: 0.85em 1em 1em;
+
+    &.out { border-top-color: var(--rw-mark); }
+
+    code { font-family: var(--rw-mono); font-size: 0.94em; display: block; margin-bottom: 0.3em; font-weight: 600; }
+    span { font-size: 0.85em; color: var(--rw-graphite); display: block; line-height: 1.4; }
+  }
+
+  .returns {
+    border-left: 3px solid var(--rw-amber);
+    background: var(--rw-paper-2);
+    padding: 0.9em 1.15em;
+    font-size: 0.95em;
+
+    p { margin: 0; max-width: 60ch; }
+  }
+
+  /* ---------- step 3: the scan ---------- */
+  .tape {
+    font-family: var(--rw-serif);
+    font-size: clamp(20px, 2.2vw, 32px);
+    line-height: 1.85;
+    background: var(--rw-paper-2);
+    padding: 0.55em 0.7em;
+    word-break: break-word;
+    min-height: 2.6em;
+  }
+
+  .ch {
+    padding: 0.03em 0.01em;
+    border-radius: 2px;
+    transition: background 0.1s, color 0.1s;
+
+    &.done { color: var(--rw-graphite); }
+    &.here { background: var(--rw-amber); color: var(--rw-ink); box-shadow: 0 0 0 3px var(--rw-amber); }
+    &.space.here { background: var(--rw-amber); }
+  }
+
+  .meters { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.1em 0 1em; }
+
+  .meter {
+    flex: 1 1 130px;
+    background: var(--rw-paper-2);
+    border-bottom: 3px solid rgba(20, 32, 26, 0.2);
+    padding: 0.6em 0.85em 0.7em;
+    transition: border-color 0.2s, background 0.2s;
+
+    &.hit { border-bottom-color: var(--rw-mark); background: #fff; }
+
+    .lbl { font-size: 0.8em; color: var(--rw-graphite); }
+    .val { font-family: var(--rw-mono); font-size: clamp(22px, 2.2vw, 30px); font-weight: 600; line-height: 1.1; }
+    &.hit .val { color: var(--rw-mark); }
+  }
+
+  .say {
+    font-family: var(--rw-mono);
+    font-size: 0.95em;
+    color: var(--rw-graphite);
+    min-height: 1.6em;
+    margin-bottom: 1em;
+
+    b { color: var(--rw-mark); font-weight: 600; }
+  }
+
+  .scanbtns { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+  .go {
+    background: var(--rw-ink);
+    color: var(--rw-paper);
+    border: 1px solid var(--rw-ink);
+    padding: 0.5em 1.2em;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+
+    &:hover { opacity: 0.85; }
+  }
+
+  /* ---------- rules list ---------- */
+  .rules { list-style: none; margin: 0 0 1.4em; padding: 0; }
+
+  .rules li {
+    display: grid;
+    grid-template-columns: minmax(90px, auto) 1fr;
+    gap: 1.2rem;
+    padding: 0.7em 0;
+    border-bottom: 1px solid rgba(20, 32, 26, 0.14);
+    max-width: 60ch;
+  }
+
+  .rules .k { font-family: var(--rw-mono); font-weight: 600; color: var(--rw-rule); }
+  .rules .v { font-size: 0.96em; }
+
+  .caution {
+    border-left: 3px solid var(--rw-mark);
+    padding: 0.9em 1.15em;
+    background: var(--rw-paper-2);
+    font-size: 0.95em;
+
+    p { margin: 0 0 0.6em; max-width: 58ch; }
+    p:last-child { margin: 0; }
+  }
+
+  /* ---------- formula ---------- */
+  .formula {
+    font-family: var(--rw-mono);
+    font-size: clamp(17px, 2vw, 26px);
+    background: var(--rw-paper-2);
+    padding: 0.8em 0.9em;
+    margin-bottom: 1em;
+    overflow-x: auto;
+    white-space: nowrap;
+
+    .v1 { color: var(--rw-rule); font-weight: 700; }
+    .v2 { color: var(--rw-mark); font-weight: 700; }
+  }
+
+  .defs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    margin-bottom: 1.3em;
+
+    div { flex: 1 1 220px; max-width: 34ch; }
+    .sym { font-family: var(--rw-mono); font-weight: 700; font-size: 1.2em; }
+    .sym.a { color: var(--rw-rule); }
+    .sym.b { color: var(--rw-mark); }
+    p { margin: 0.15em 0 0; font-size: 0.92em; color: var(--rw-graphite); }
+  }
+
+  .work {
+    font-family: var(--rw-mono);
+    font-size: clamp(13px, 1.15vw, 17px);
+    line-height: 2;
+    background: var(--rw-paper-2);
+    padding: 1em 1.15em;
+
+    .res { color: var(--rw-mark); font-weight: 700; }
+  }
+
+  /* ---------- edges ---------- */
+  .edges { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.3em; }
+
+  .edge {
+    flex: 1 1 210px;
+    background: var(--rw-paper-2);
+    padding: 1em 1.1em 1.15em;
+    border-top: 3px solid var(--rw-mark);
+
+    .when { font-family: var(--rw-mono); font-size: 0.88em; color: var(--rw-graphite); display: block; margin-bottom: 0.45em; }
+    .then { font-family: var(--rw-serif); font-size: clamp(17px, 1.6vw, 24px); }
+  }
+
+  /* ---------- your turn ---------- */
+  .pseudo {
+    font-family: var(--rw-mono);
+    font-size: clamp(13px, 1.2vw, 17px);
+    line-height: 1.9;
+    background: var(--rw-paper-2);
+    padding: 1.1em 1.3em;
+    margin-bottom: 1.2em;
+    white-space: pre;
+    overflow-x: auto;
+
+    .c { color: var(--rw-graphite); }
+    .k { color: var(--rw-rule); font-weight: 600; }
+  }
+
+  .checks { list-style: none; margin: 0; padding: 0; max-width: 58ch; }
+
+  .checks li {
+    padding: 0.5em 0 0.5em 1.6em;
+    position: relative;
+    border-bottom: 1px solid rgba(20, 32, 26, 0.12);
+    font-size: 0.96em;
+
+    &::before {
+      content: "\25A1";
+      position: absolute;
+      left: 0;
+      top: 0.5em;
+      color: var(--rw-mark);
+      font-size: 1.05em;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rules li { grid-template-columns: 1fr; gap: 0.2rem; }
+    .hint { display: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-walk * { transition: none !important; }
+}
+
+// Buoyancy demo: a one-slider interactive embedded directly in
+// _rovrobotics/card-1-1-archimedes-and-buoyancy.md, screen-only (see
+// .buoy-demo in the print media query above) since fig-buoyancy-states.svg
+// already covers the printed page.
+.buoy-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5em;
+  align-items: center;
+  margin: 1.5em 0;
+  padding: 1em;
+  border: 1px solid $grey-color-light;
+  border-radius: 6px;
+
+  .buoy-tank {
+    width: 180px;
+    height: 160px;
+    flex-shrink: 0;
+  }
+
+  .buoy-water { fill: #bfe3f0; stroke: #7fb8cf; stroke-width: 2; }
+
+  .buoy-hover-line {
+    stroke: #90a4ae;
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+
+  .buoy-object {
+    fill: #616161;
+    stroke: #333;
+    stroke-width: 2;
+    transition: cy 0.4s ease;
+  }
+
+  .buoy-controls {
+    flex: 1 1 260px;
+    min-width: 240px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin: 0.4em 0 0.8em;
+  }
+
+  .buoy-readout {
+    font-size: 0.92em;
+    line-height: 1.5;
+  }
+
+  .buoy-state {
+    font-size: 1.05em;
+    margin-top: 0.6em;
+  }
+}
+
+// A TurtleLab demo in a lesson page (_includes/turtlelab-embed.html): the real app in a frame. It prints blank, so on paper the address shows instead.
+.tl-embed {
+  margin: 1.5em 0;
+
+  .tl-embed-frame {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    border: 2px solid #4da6ff;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  figcaption {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .tl-embed-print {
+    display: none;
+  }
+}
+
+@media print {
+  .tl-embed .tl-embed-frame { display: none; }
+  .tl-embed .tl-embed-print { display: block; margin: 0.4em 0 0; font-size: 0.9em; text-align: center; word-break: break-all; }
+  .tl-embed figcaption a { display: none; } // (a link to click means nothing on paper: the address is shown instead)
+}
+
+.callout {
+  margin: 1.5em 0;
+  padding: 1em 1.2em;
+  border-left: 5px solid $grey-color;
+  background: $grey-color-light;
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  &.warning {
+    border-left-color: #c0392b;
+    background: #fdecea;
+  }
+
+  &.note {
+    border-left-color: #2980b9;
+    background: #eaf3fb;
+  }
+
+  &.challenge {
+    border-left-color: #8e44ad;
+    background: #f4eaf8;
+  }
+}
+
+.hint-toggle {
+  margin: 1.5em 0;
+  border: 1px solid $grey-color-light;
+  border-radius: 6px;
+  padding: 0 1.2em;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0.8em 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "\25B8";
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid $grey-color-light;
+    margin-bottom: 1em;
+
+    &::before {
+      transform: rotate(90deg);
+    }
+  }
+
+  > :last-child {
+    padding-bottom: 1em;
+  }
+}
+
+.lesson-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  margin-top: 2.5em;
+  padding-top: 1.2em;
+  border-top: 1px solid $grey-color-light;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.lesson-nav-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+
+  .lesson-next {
+    margin-left: auto;
+    text-align: right;
+  }
+}
+
+.lesson-nav-top {
+  margin-bottom: 1.6em;
+  padding-bottom: 1.2em;
+  border-bottom: 1px solid $grey-color-light;
+  font-size: 0.95em;
+}
+
+// One row of same-size buttons: Print, Word, Slides, answer key.
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+
+  .print-button {
+    display: inline-flex;
+    align-items: center;
+    font: inherit;
+    font-size: 0.9em;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: $text-color;
+    background: #fff;
+    border: 1px solid #c8c8c8;
+    border-radius: 6px;
+    padding: 0.45em 0.95em;
+    cursor: pointer;
+    text-decoration: none;
+
+    &:hover {
+      background: $grey-color-light;
+      border-color: $grey-color;
+      text-decoration: none;
+    }
+  }
+}
+
+// Shared by .copy-command's hand-placed button and the copy button
+// auto-injected into every rendered ```python block (see the script in
+// _layouts/lesson.html) -- both are absolutely positioned inside whichever
+// wrapper below gives them `position: relative`.
+.copy-btn {
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8em;
+  height: 1.8em;
+  padding: 0;
+  background: $background-color;
+  color: $grey-color-dark;
+  border: 1px solid $grey-color-light;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    color: $text-color;
+    border-color: $grey-color;
+  }
+
+  .check-icon {
+    display: none;
+  }
+
+  &.copied {
+    color: #2e7d32;
+    border-color: #2e7d32;
+
+    .copy-icon {
+      display: none;
+    }
+
+    .check-icon {
+      display: block;
+    }
+  }
+}
+
+.copy-command {
+  position: relative;
+  margin: 1em 0;
+
+  pre {
+    margin: 0;
+    padding-right: 3em;
+  }
+}
+
+.language-python.highlighter-rouge {
+  position: relative;
+
+  pre {
+    padding-right: 3em;
+  }
+}
+
+.provenance {
+  margin-top: 2em;
+  font-size: 0.85em;
+  color: $grey-color-dark;
+
+  .provenance-link {
+    font-size: 0.85em;
+
+    a {
+      text-decoration: underline;
+    }
+  }
+}
+
+// print_attribution: false (page front matter) drops the attribution line
+// from printed output only -- it still shows on screen. For a tool page
+// like a generator, the printout is a stack of student boards, not "the
+// page" itself, and the line has nowhere good to land once it's printing
+// many copies rather than one; a true repeating page footer isn't
+// reliable enough across browsers to build instead.
+@media print {
+  .no-print-attribution .provenance {
+    display: none;
+  }
+}
+
+.standards-alignment {
+  font-size: 0.85em;
+  color: $grey-color-dark;
+
+  h3 {
+    font-size: 0.9em;
+    margin: 0.8em 0 0.3em;
+    color: $grey-color;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  li {
+    margin-bottom: 0.6em;
+  }
+
+  a {
+    color: $grey-color-dark;
+  }
+
+  .standards-note {
+    margin: 0.2em 0 0;
+  }
+
+  .standards-alignment-links {
+    margin: 1em 0 0;
+    font-style: italic;
+  }
+
+  // Small CASEL wheel (standards-alignment.js, caselWheelHtml). Dark = a
+  // worksheet question asks for it, light = the film shows it. Borders and a
+  // count in the list carry the same information in black and white.
+  .casel-wheel-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    flex-wrap: wrap;
+    margin: 0.4em 0 0.8em;
+  }
+  .casel-wheel { width: 9.5em; height: 9.5em; flex: none; }
+  .casel-wheel path { stroke: #4a5a66; stroke-width: 1; }
+  .casel-wheel .casel-off { fill: #f3f4f5; }
+  .casel-wheel .casel-related { fill: #c9dcea; }
+  .casel-wheel .casel-on { fill: #2a6f97; }
+  .casel-wheel .casel-center { fill: #fff; stroke: #4a5a66; stroke-width: 1; }
+  .casel-wheel .casel-center-text { font-size: 9px; font-weight: 700; fill: #4a5a66; }
+  .casel-wheel .casel-abbr { font-size: 8px; font-weight: 700; fill: #4a5a66; }
+  .casel-wheel .casel-abbr-on { fill: #fff; }
+  ul.casel-wheel-list { list-style: none; padding: 0; margin: 0 0 0.4em; }
+  .casel-wheel-list li { margin: 0.15em 0; display: flex; align-items: center; gap: 0.5em; }
+  .casel-wheel-list li.casel-off { color: $grey-color; }
+  .casel-wheel-list li.casel-on { font-weight: 700; }
+  .casel-count { font-weight: 400; }
+  .casel-swatch { display: inline-block; width: 0.9em; height: 0.9em; border: 1px solid #4a5a66; background: #f3f4f5; flex: none; }
+  .casel-swatch.casel-on, .casel-wheel-list li.casel-on .casel-swatch { background: #2a6f97; }
+  .casel-swatch.casel-related, .casel-wheel-list li.casel-related .casel-swatch { background: #c9dcea; }
+  .casel-wheel-key { margin: 0; font-size: 0.9em; }
+}
+
+// The Computer Science / Digital Literacy / SEL chevron each framework
+// matched for this lesson gets grouped under -- same arrow mechanism as
+// .hint-toggle (native marker hidden, a rotating ▸ in its place), just
+// lighter: no border/box of its own, since this already nests inside the
+// small grey widget (or, in standards-alignment-open, inside a plain page
+// section) and a second boxed-in-a-box reads as heavier than the grouping
+// is worth. Font size/color are relative (em/inherit) on purpose, so this
+// one ruleset works unchanged in both the small widget and the full-size
+// standards-alignment-open variant below, rather than needing its own copy
+// in each.
+.standards-alignment-group {
+  margin: 0.8em 0;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "\25B8";
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+  }
+
+  &[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  h3:first-of-type {
+    margin-top: 0.5em;
+  }
+}
+
+// standards_open: an ordinary section in the page's own body text (a lesson
+// plan), not the small grey footer widget, and it prints.
+.standards-alignment.standards-alignment-open {
+  font-size: 1em;
+  color: inherit;
+
+  h3 {
+    font-size: 1.05em;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.pathway-list,
+.lesson-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+// Home page: each section is its banner with the excerpt under it. The
+// section's name is a visually hidden heading (see index.md).
+.pathway-list {
+  margin: 1.5em 0 0;
+
+  li {
+    margin-bottom: 1.8em;
+  }
+
+  .pathway-hero-image {
+    max-width: 420px;
+    margin: 0 0 0.5em;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.lesson-list li {
+  margin-bottom: 0.9em;
+}
+
+// CS50 Problems contents (cs50-psets/index.md): a square circuit-board tile before each problem (made by
+// tools/make_pset_tiles.py, in the style of the pathway banner). Red = CS50 AP, blue = CS50 Python, green = written for this class.
+.pset-tile {
+  display: block;
+  flex: none;
+  width: 4em;
+  height: 4em;
+  border-radius: 10px;
+  background: #11452b;
+
+  &.pset-tile-cs50-ap { background: #6f0f18; }
+  &.pset-tile-cs50-python { background: #6f0f18; }
+  &.pset-tile-mate { background: #0b3a6e; }
+}
+
+.pset-tile-link { flex: none; line-height: 0; }
+
+.pset-row {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  break-inside: avoid;
+
+  .pset-row-text > a { font-weight: 600; }
+}
+
+.pset-key {
+  font-size: 0.85em;
+  color: $grey-color-dark;
+
+  .pset-tile {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    border-radius: 3px;
+    vertical-align: -0.1em;
+    margin-left: 0.8em;
+  }
+  .pset-tile:first-child { margin-left: 0; }
+  .pset-badge { vertical-align: -0.25em; margin-left: 0.8em; }
+}
+
+// TurtleLab Lessons contents page (turtle-lessons/index.md): four units, each a band with its own accent color, a
+// one line blurb, and its steps as numbered rows. A capstone (the step that ends a unit) is starred. Everything that
+// shows the unit is a border or text, never a background, so it still reads when printed in black and white.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tl-unit {
+  --unit-color: #1f6f9f;
+  margin: 1.6em 0;
+  padding: 0.2em 0 0.4em 1.1em;
+  border-left: 6px solid var(--unit-color);
+  break-inside: avoid;
+
+  &.tl-unit-2 { --unit-color: #1e7a46; }
+  &.tl-unit-3 { --unit-color: #a15c0a; }
+  &.tl-unit-4 { --unit-color: #7d3c98; }
+
+  .tl-unit-title {
+    margin: 0;
+    font-size: 1.35em;
+  }
+
+  .tl-unit-label {
+    display: block;
+    font-size: 0.6em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--unit-color);
+  }
+
+  .tl-unit-blurb {
+    margin: 0.3em 0 0.8em;
+    color: $grey-color-dark;
+  }
+
+  .tl-unit-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tl-unit-steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin: 0 0 0.45em;
+  }
+
+  .tl-step-num {
+    flex: none;
+    box-sizing: border-box;
+    width: 2.2em;
+    height: 2.2em;
+    border: 2px solid var(--unit-color);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 1.95em;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--unit-color);
+  }
+
+  // the capstone ends the unit: a heavier ring and a star after its name
+  .tl-capstone {
+    font-weight: 700;
+
+    .tl-step-num {
+      border-width: 4px;
+      line-height: 1.65em;
+    }
+
+    a::after {
+      content: " \2605";
+      color: var(--unit-color);
+    }
+  }
+}
+
+// the unit a lesson belongs to, shown once above each lesson on the print page
+.print-unit-label {
+  margin: 0 0 0.2em;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $grey-color-dark;
+}
+
+// "Projects" section on a pathway index (e.g. pico/index.md): a native
+// <details>/<summary> disclosure per project, so one collapsed row can
+// expand into its parts with no JS. Kept separate from the book's own
+// Contents list on purpose -- see that file's own comments.
+.project-list {
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+
+    a {
+      font-weight: inherit;
+    }
+  }
+
+  .project-parts {
+    margin: 0.7em 0 0 1.4em;
+    padding-left: 0;
+  }
+}
+
+.lesson-subtitle {
+  margin: 0.15em 0 0;
+  font-size: 0.9em;
+  color: $grey-color-dark;
+}
+
+.lesson-companion-link {
+  margin-left: 0.6em;
+  font-size: 0.8em;
+  white-space: nowrap;
+  color: $grey-color-dark;
+  border: 1px solid $grey-color-light;
+  border-radius: 1em;
+  padding: 0.1em 0.7em;
+}
+
+// Same pill links as the pathway index's contents list, but shown directly
+// on the lesson page itself, so a reader who landed here straight from a
+// link doesn't have to go back to the pathway index to find the organizer
+// or slides. Right-aligned to sit near the title without competing with it.
+.lesson-companions {
+  text-align: right;
+  margin: 0.3em 0 1em;
+
+  .lesson-companion-link {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .lesson-companion-link + .lesson-companion-link {
+    margin-left: 0.6em;
+  }
+}
+
+.lesson-sublist {
+  list-style: none;
+  padding-left: 1.2em;
+  margin: 0.3em 0 0.6em;
+  font-size: 0.85em;
+
+  a {
+    color: $grey-color-dark;
+  }
+}
+
+.checkoff-fields {
+  display: flex;
+  gap: 1.5em;
+  align-items: baseline;
+  margin: 1.5em 0;
+}
+
+.fill-line {
+  display: inline-block;
+  min-width: 12em;
+  border-bottom: 1px solid $grey-color;
+
+  &.short {
+    min-width: 5em;
+  }
+}
+
+p.fill-line {
+  display: block;
+  min-width: 0;
+  height: 1.6em;
+}
+
+table.checkoff {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+
+  th, td {
+    border: 1px solid $grey-color;
+    padding: 0.5em 0.7em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: $grey-color-light;
+  }
+
+  td.checkbox-cell {
+    width: 2.5em;
+    text-align: center;
+  }
+
+  &.checkoff-voltage td:not(:first-child) {
+    height: 2em;
+  }
+
+  // A worked example already filled in, so students know the expected
+  // answer format before their own first blank row. The "Example:" text
+  // in the cell carries the meaning on its own (in case styling is lost,
+  // e.g. in the Word export); this is just a visual reinforcement.
+  tr.example-row td {
+    font-style: italic;
+    background: $grey-color-light;
+  }
+
+  // Vocabulary tables (term + blank definition): the term column only ever
+  // holds a short word, but the definition column is where a student
+  // actually writes -- give it most of the row instead of letting an empty
+  // cell collapse to the width of its own header text. Extra vertical
+  // padding on top, since an empty cell has nothing else to force a taller
+  // row for a multi-line answer.
+  &.vocab-table {
+    table-layout: fixed;
+
+    th:first-child, td:first-child {
+      width: 30%;
+    }
+
+    td {
+      padding-top: 1.1em;
+      padding-bottom: 1.1em;
+    }
+
+    // A third, narrow column for physical pin numbers, between the term and
+    // its definition -- makes students check the pinout figure again rather
+    // than answer from memory.
+    &.with-pins {
+      th:nth-child(2), td:nth-child(2) {
+        width: 16%;
+      }
+    }
+  }
+
+  // Component ID tables (a labeled figure's parts, matched to a category and
+  // a description): column widths are set via <colgroup><col> in the markup
+  // itself, not here -- table-layout: fixed sizes columns from the first
+  // row's own cells, and the letter column's width lived only on its body
+  // <td class="checkbox-cell">, never its header <th>, so it was ignored.
+  // A <colgroup> is unambiguous regardless of which row has a class on it.
+  &.components-table {
+    table-layout: fixed;
+
+    td {
+      padding-top: 1.1em;
+      padding-bottom: 1.1em;
+    }
+  }
+}
+
+.checkoff-note {
+  font-size: 0.9em;
+  color: $grey-color-dark;
+}
+
+// Graphic-organizer pages: a small photo to identify, with the answer
+// written on the blank line underneath rather than a normal figcaption.
+.organizer-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2em;
+  margin: 1.2em 0;
+}
+
+.organizer-photo {
+  width: 150px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid $grey-color-light;
+    border-radius: 4px;
+  }
+
+  .fill-line {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.4em;
+  }
+}
+
+// An empty, bordered space for a hand-drawn answer (a sketch, a diagram).
+// Dashed rather than solid so it reads as "draw here," not a photo frame.
+.draw-box {
+  border: 1px dashed $grey-color;
+  border-radius: 4px;
+  min-height: 7em;
+  margin: 1em 0;
+}
+
+// Two programs side by side (the if/else sheet), so a short page can hold more
+// practice. One column on a narrow screen.
+.if-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5em;
+
+  @media (max-width: 40em) {
+    grid-template-columns: 1fr;
+  }
+
+  pre {
+    margin: 0.4em 0;
+  }
+
+  @media print {
+    p { margin: 0 0 0.3em; }
+    pre { font-size: 0.75em; line-height: 1.3; margin: 0.2em 0; padding: 0.25em 0.6em; }
+    p.fill-line { height: 1.3em; }
+  }
+}
+
+// Extra line-height so an inline .fill-line sitting mid-sentence has room to
+// write on, instead of crowding the line of text above it.
+.fill-line-paragraph {
+  line-height: 2.4;
+}
+
+// ---- Unplugged activities -------------------------------------------------
+
+// One-line "Middle school · About 30 minutes · Solo" under an activity title.
+.activity-meta {
+  margin: 0.3em 0 1em;
+  font-size: 0.9em;
+  color: $grey-color-dark;
+
+  span + span::before {
+    content: "\00B7";
+    margin: 0 0.5em;
+  }
+}
+
+.sequence-list li {
+  margin-bottom: 0.4em;
+}
+
+// Trace tables and fill-in tables: empty cells need a real row height to
+// write in, and Parsons-problem lines keep their indentation.
+table.checkoff.trace-table {
+  td {
+    height: 2.2em;
+  }
+
+  code {
+    white-space: pre;
+  }
+}
+
+table.checkoff.light-message td {
+  padding-top: 0.2em;
+  padding-bottom: 0.2em;
+
+  &:first-child {
+    font-size: 1.2em;
+    letter-spacing: 0.15em;
+  }
+}
+
+// Binary dot cards. Dots are bordered circles, not background fills, so they
+// print even when the browser drops background colors.
+.dot-row,
+.dot-cards-cutout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+  margin: 1em 0;
+}
+
+.dot-card {
+  width: 5.5em;
+  padding: 0.5em;
+  border: 2px solid $text-color;
+  border-radius: 6px;
+  text-align: center;
+
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 0.25em;
+    width: 3.9em;
+    margin: 0 auto;
+    min-height: 3.9em;
+  }
+
+  .dot {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    border: 0.35em solid $text-color;
+    box-sizing: border-box;
+  }
+
+  .dot-count {
+    display: block;
+    margin-top: 0.3em;
+    font-weight: 600;
+  }
+
+  &.cutout {
+    width: 9em;
+    border: 2px dashed $grey-color;
+    padding: 1em;
+
+    .dots {
+      width: 6.6em;
+      min-height: 6.6em;
+      gap: 0.5em;
+    }
+
+    .dot {
+      width: 1.2em;
+      height: 1.2em;
+      border-width: 0.6em;
+    }
+  }
+}
+
+.answer-key {
+  margin-top: 2.5em;
+  padding-top: 1em;
+  border-top: 2px solid $grey-color-light;
+}
+
+
+@media print {
+  .site-menu,
+  .pathway-back,
+  .lesson-nav,
+  .lesson-nav-top,
+  .print-button,
+  .copy-btn,
+  .standards-alignment:not(.standards-alignment-open),
+  .standards-alignment-links,
+  .video-embed,
+  .pset-demo,
+  .terminal-demo,
+  .rw-walk,
+  .buoy-demo,
+  .emoji-list-widget {
+    display: none !important;
+  }
+
+  .terminal-demo-print,
+  .emoji-list-print {
+    display: block !important;
+  }
+
+  .copy-command pre {
+    padding-right: 0;
+  }
+
+  figure,
+  .callout,
+  table.checkoff tr,
+  .organizer-photo,
+  .draw-box {
+    break-inside: avoid;
+  }
+
+  // table.checkoff tr (above) only keeps a single row from splitting
+  // mid-row; it doesn't stop the table itself from breaking between rows
+  // across a page boundary. Opt a specific table into staying whole with
+  // this class, e.g. a rubric that should land entirely on one page
+  // rather than split across two.
+  .no-split-table {
+    break-inside: avoid;
+  }
+
+  // A graphic organizer packs a lot of small fill-in elements onto a page
+  // meant to be handed out on paper; the roomier on-screen spacing (easier
+  // to read/edit) is more than a printed page needs, and easily pushes a
+  // multi-page organizer past its page budget by one line.
+  .checkoff-questions li {
+    margin-bottom: 0.7em;
+  }
+
+  p.fill-line {
+    height: 1.3em;
+  }
+
+  .fill-line-paragraph {
+    line-height: 2;
+  }
+
+  h2 {
+    margin-top: 1em;
+    margin-bottom: 0.3em;
+  }
+
+  h3 {
+    margin-top: 0.8em;
+    margin-bottom: 0.2em;
+  }
+
+  table.checkoff th,
+  table.checkoff td {
+    padding: 0.3em 0.6em;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+  }
+
+  .print-unit-divider,
+  .cutout-page,
+  .print-page-break {
+    break-before: page;
+  }
+
+  // Only a SHOWN key starts a new page: a hidden one (the default) must not
+  // leave a blank trailing sheet behind.
+  html.show-key .answer-key {
+    break-before: page;
+  }
+
+  .answer-key {
+    border-top: none;
+    margin-top: 0;
+  }
+
+  .dot-card,
+  .keep-together,
+  div.highlighter-rouge {
+    break-inside: avoid;
+  }
+
+  a[href^="http"]:after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: $grey-color-dark;
+  }
+}
+
+// Count the Dots: book pictures.
+#fig-cards-9 img,
+#fig-coded-numbers img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+#fig-cards-9 img { max-width: 26em; }
+#fig-coded-numbers img { max-width: 34em; }
+
+// Project 1.2: the "Allow accessory" dialog is a small square screenshot --
+// .figure-small's 420px still reads oversized on a wide desktop window.
+@media (min-width: 641px) {
+  #fig-project1-2-allow-accessory img { max-width: 280px; }
+}
+
+
+@media print {
+  #fig-coded-numbers { break-inside: avoid; }
+}
+
+// ---- TurtleLab lessons ----------------------------------------------------
+
+// The planning grid (_includes/turtle-grid.html): a picture of TurtleLab's paper to sketch on.
+// It must print, so it is plain lines and borders, never background colors.
+.turtle-grid {
+  display: block;
+  width: 100%;
+  max-width: 31em;
+  height: auto;
+  margin: 1em 0;
+  break-inside: avoid;
+}
+
+// The capstone planning sheet (_turtlelessons/planning-sheet.md). On screen it is a plain page; in
+// print it must be exactly one US Letter page (its @page rule, with the 1.25 in left margin, is in
+// the page itself). Nothing here carries meaning in color alone: the check list uses box glyphs.
+.planning-sheet {
+  // The Steps 2 to 4 worksheet's tables: ruled cells with room to write in.
+  .sheet-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0.4em 0 0.6em; }
+  .sheet-table th, .sheet-table td { border: 1.5px solid #222; padding: 0.35em 0.6em; text-align: left; height: 2em; }
+  .sheet-table th { background: none; font-weight: 700; }
+  .sheet-sketch { min-height: 16em; }
+  .sheet-sentences { list-style: none; margin-left: 0; }
+  .sheet-check { list-style: none; margin-left: 0; }
+  .sheet-box { display: inline-block; width: 1.4em; font-size: 1.2em; line-height: 1; }
+  .sheet-shape { margin: 0.3em 0; }
+}
+
+@media print {
+  // The sheet's own title and footer stay small so everything fits on the one page.
+  // The page's own margins (1.25 in left, 0.5 in right) are the only margins: no extra padding on top of them.
+  .wrapper:has(.planning-sheet) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .lesson:has(.planning-sheet) {
+    h1 { font-size: 14pt; margin: 0 0 0.06in; }
+    .lesson-label { display: none; }
+    .provenance { font-size: 6pt; margin-top: 0.05in; }
+  }
+
+  .planning-sheet {
+    font-size: 9.5pt;
+    line-height: 1.3;
+
+    p, ul { margin: 0 0 0.04in; }
+    .checkoff-fields { margin: 0 0 0.06in; }
+    .sheet-sketch { height: 4in; min-height: 0; margin: 0 0 0.06in; }
+    // Room to write on the lines: a fill-in sentence needs more height than a line of text.
+    .sheet-sentences li { margin: 0.04in 0; line-height: 1.9; }
+    .sheet-check li { margin: 0.01in 0; }
+    .sheet-note { font-size: 8.5pt; margin-top: -0.02in; }
+    .sheet-table { margin: 0.04in 0 0.06in; }
+    .sheet-table th, .sheet-table td { padding: 0.03in 0.1in; height: 0.27in; }
+    .sheet-shape { font-size: 7.5pt; line-height: 1.2; margin: 0 0 0.05in; padding: 0.03in 0.1in; }
+  }
+}
+
+// Home page: grid of pathway banners, all the same 4:1 shape (images are
+// cropped to fit, so banners of slightly different sizes still line up).
+.banner-grid {
+  display: grid;
+  // About two thirds of the old tile size: 3 columns in the page's width,
+  // and 2 on a phone (below).
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 1.2em 0 2em;
+}
+
+.banner-tile {
+  display: block;
+  aspect-ratio: 1024 / 254;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@media (max-width: 600px) {
+  .banner-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+@media print {
+  .banner-grid { display: none; }
+}
+
+// ---- Student movies (_movies/, movies/, _data/movie_worksheets/) ---------
+.movie-meta { color: $grey-color-dark; }
+.movie-actions { margin: 1.5em 0; }
+.movie-links { margin: 1.5em 0; border-top: 1px solid $grey-color-light; }
+.movie-links-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em; padding: 0.7em 0; border-bottom: 1px solid $grey-color-light; }
+.movie-sub { border: 2px solid $grey-color-dark; border-radius: 6px; padding: 0.2em 1.2em 0.6em; margin: 1.5em 0; }
+.movie-sub h2 { margin-top: 0.6em; }
+.movie-worksheet .ws-part { font-style: italic; color: #555; font-size: 0.9em; white-space: nowrap; }
+.movie-worksheet .ws-words { border: 1px solid #999; padding: 0.3em 0.6em; margin: 0.4em 0; font-size: 0.95em; }
+.movie-links-buttons { flex: 1 1 18em; display: flex; flex-wrap: wrap; gap: 0.5em; }
+.movie-links-label { flex: 0 0 11em; font-weight: 600; color: $grey-color-dark; }
+@media (max-width: 600px) { .movie-links-label { flex-basis: 100%; } }
+@media print { .movie-links { display: none; } }
+.movie-screening-links .print-button { margin: 0 0.4em 0.5em 0; display: inline-block; }
+.watch-presets-label { margin: 1em 0 0.3em; }
+.watch-presets, .watch-chapters { list-style: none; margin: 0 0 0.5em; padding: 0; }
+.watch-presets li, .watch-chapters li { margin: 0.2em 0; }
+
+.movie-worksheet {
+  .ws-mc, .ws-free { padding-left: 1.6em; }
+  .ws-mc > li, .ws-free > li { margin-bottom: 1em; }
+  .ws-q { margin: 0 0 0.3em; }
+  .ws-options, .ws-choices { list-style: none; margin: 0 0 0 1em; }
+  .ws-options li, .ws-choices li { margin: 0.1em 0; }
+  .ws-letter { display: inline-block; width: 1.6em; }
+  .ws-line { display: block; min-width: 0; height: 1.9em; margin: 0; }
+  .ws-field { margin: 0.5em 0 0; }
+  .ws-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .ws-table th, .ws-table td { border: 1.5px solid #222; padding: 0.35em 0.6em; text-align: left; height: 2.6em; }
+  .ws-sides { font-weight: 700; }
+}
+
+@media print {
+  @page { size: letter; margin: 0.6in 0.7in; }
+  .movie-worksheet {
+    font-size: 10.5pt;
+    line-height: 1.3;
+    .worksheet-screen-only { display: none; }
+    h1 { font-size: 16pt; margin: 0 0 0.04in; }
+    h2 { font-size: 12.5pt; margin: 0.12in 0 0.05in; }
+    p { margin: 0 0 0.05in; }
+    .ws-mc > li, .ws-free > li { margin-bottom: 0.08in; break-inside: avoid; }
+    .ws-line { height: 0.24in; }
+    .ws-table { margin: 0.02in 0 0.04in; }
+    .ws-table th, .ws-table td { padding: 0.02in 0.08in; height: 0.22in; }
+    .ws-back { break-before: page; }
+    .ws-back h2 { margin-top: 0; }
+    &.ws-flow .ws-options, &.ws-one-side .ws-options { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.3in; }
+    &.ws-one-side { font-size: 10pt; line-height: 1.25; }
+    &.ws-one-side .ws-line { height: 0.18in; }
+    &.ws-one-side .ws-bonus { break-before: page; }
+    &.ws-one-side .ws-words { font-size: 9pt; padding: 0.15em 0.5em; margin: 0.2em 0; }
+    &.ws-one-side h2 { margin: 0.08in 0 0.03in; }
+    &.ws-one-side .ws-mc > li, &.ws-one-side .ws-free > li { margin-bottom: 0.05in; }
+    .ws-back.ws-same-side { break-before: auto; }
+    .ws-back.ws-same-side h2 { margin-top: 0.12in; }
+  }
+  .wrapper:has(.movie-worksheet) { max-width: none; padding: 0; margin: 0; }
+}
+
+.movie-table-wrap { overflow-x: auto; margin: 1.2em 0; }
+// On a desktop-wide window the table may be wider than the 900px content
+// column (centered on the page, up to 1280px) so its nine columns fit. Below
+// 960px it keeps the normal width and scrolls sideways if it must.
+@media (min-width: 960px) {
+  .movie-table-wrap {
+    width: min(1280px, 96vw);
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+.movie-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  th, td { border: 1px solid $grey-color-light; padding: 0.5em 0.6em; text-align: left; vertical-align: top; }
+  th { background: $grey-color-light; }
+
+  .cs-dots { letter-spacing: 0.1em; white-space: nowrap; }
+}
+.movie-worksheet .ws-name { margin: 0 0 0.5em; }
+.movie-table .sort-btn {
+  background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; color: inherit; text-align: left;
+  &:hover { text-decoration: underline; }
+}
+.movie-table th[aria-sort="ascending"] .sort-btn::after { content: " \25B2"; font-size: 0.7em; }
+.movie-table th[aria-sort="descending"] .sort-btn::after { content: " \25BC"; font-size: 0.7em; }
+
+// Movie pages: the answer key and teacher notes stay hidden unless the address has ?key=1.
+.movie-page .movie-key { display: none; margin-top: 2em; border-top: 2px solid $grey-color-light; }
+html.show-key .movie-page .movie-key { display: block; }
+@media print {
+  // Printing always includes the answer key and teacher notes.
+  .movie-page .movie-key { display: block; }
+  .movie-page .movie-before, .movie-page .movie-key { break-inside: auto; }
+  .movie-page .movie-actions { display: none; }
+  .movie-page iframe { display: none !important; }
+}
+
+/* ROV Scout journey (/rov): session agendas, library lists, phases. */
+.rov-items { list-style: none; margin: .4rem 0 1rem; padding: 0; }
+.rov-item { margin: .3rem 0; padding: .35rem .6rem; border: 1px solid #d0d7de; border-radius: 8px; font-size: .92rem; background: #fbfcfd; }
+.rov-kind { display: inline-block; min-width: 4.8rem; margin-right: .5rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #57606a; }
+.rov-meta { color: #57606a; font-size: .84rem; margin: 0 .4rem; }
+.rov-out { font-size: .84rem; }
+.rov-min { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border-radius: 999px; background: #e0f1f2; color: #1b1f23; font-size: .78rem; font-weight: 600; vertical-align: middle; }
+.rov-phase { margin: 1.4rem 0; padding: .8rem 1rem 1rem; border-left: 5px solid var(--c, #3a86c8); background: var(--cb, rgba(58, 134, 200, .08)); border-radius: 0 10px 10px 0; }
+.rov-phase h3 { margin: 0 0 .2rem; }
+.rov-phase p { margin: 0 0 .5rem; color: #57606a; }
+.rov-sessions { list-style: none; margin: 0; padding: 0; }
+.rov-sessions li { margin: .25rem 0; }
+.rov-sessions .rov-num { display: inline-block; width: 1.9rem; height: 1.9rem; line-height: 1.9rem; margin-right: .5rem; text-align: center; border-radius: 50%; background: var(--c, #3a86c8); color: #fff; font-weight: 700; font-size: .85rem; }
+.rov-sessions .rov-sub { color: #57606a; font-size: .9rem; }
+.rov-back { margin: 0 0 1rem; }
+.rov-clock { width: 100%; border-collapse: collapse; margin: .5rem 0 1.2rem; font-size: .92rem; }
+.rov-clock th, .rov-clock td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+@media print { .rov-item { break-inside: avoid; } .rov-out { display: none; } }
